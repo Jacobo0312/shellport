@@ -1,0 +1,39 @@
+# Compiled binaries
+bin/ssh-watch
+bin/sshm-mcp-server
+bin/sshm-select
+
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go module cache
+vendor/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# MCP config (may contain secrets)
+.mcp.json
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Docs
+docs/

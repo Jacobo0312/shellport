@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -E '\\\\.\\(json|yaml|yml|toml|config|conf\\)$')",
+      "Bash(go build:*)",
+      "Bash(go test:*)",
+      "Bash(go tool:*)",
+      "Bash(go vet:*)",
+      "Bash(for pkg:*)",
+      "Bash(do echo:*)",
+      "Bash(done)",
+      "Bash(grep -r \"exec.*ssh\\\\|exec.*bash\\\\|eval\\\\|source\" /Users/jgarciaarist/Desktop/POC-SSH/sshm --include=*.sh)",
+      "WebSearch",
+      "Bash(find . -name '*.go' -exec sed -i '' 's|\"\".sshm\"\"|\"\".shellport\"\"|g' {} +)",
+      "Bash(sed -i '' 's/sshm add/shellport add/g' bin/ls.sh)",
+      "Bash(sed -i '' 's/sshm  Hosts/shellport  Hosts/g' bin/ls.sh)",
+      "Bash(sed -i '' 's/sshm edit/shellport edit/g' bin/edit.sh)",
+      "Bash(sed -i '' 's/sshm rm/shellport rm/g' bin/rm.sh)",
+      "Bash(sed -i '' 's|Name: \"\"sshm\"\"|Name: \"\"shellport\"\"|g' internal/mcp/server.go)",
+      "Bash(sed -i '' 's|Render\\(\"\"sshm\"\"\\)|Render\\(\"\"shellport\"\"\\)|g' internal/tui/tui.go)",
+      "Bash(sed -i '' 's|\"\"sshm\"\"|\"\"shellport\"\"|g' internal/ssh/ssh.go)",
+      "Bash(sed -i '' 's|\"\"..\"\", \"\"sshm\"\"|\"\"..\"\", \"\"shellport\"\"|g' internal/ssh/ssh.go)",
+      "Bash(/tmp/shellport-logo.svg:*)",
+      "Bash(cp /tmp/shellport-logo.svg file.svg)"
+    ]
+  }
+}

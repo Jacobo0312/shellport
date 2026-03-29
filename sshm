@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="1.0.0"
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd "$(dirname "$SOURCE")" && pwd)"
+
+source "$SCRIPT_DIR/lib/core/base.sh"
+source "$SCRIPT_DIR/lib/core/store.sh"
+source "$SCRIPT_DIR/lib/core/ui.sh"
+
+store_init
+
+show_help() {
+  printf "\n  %sshellport%s  SSH host manager\n\n" "$BOLD" "$NC"
+  printf "  %sUsage%s\n" "$BOLD" "$NC"
+  printf "    shellport                Interactive selector\n"
+  printf "    shellport add            Add host\n"
+  printf "    shellport ls             List hosts\n"
+  printf "    shellport show <id>      Show host details\n"
+  printf "    shellport edit <id>      Edit host\n"
+  printf "    shellport rm   <id>      Remove host\n"
+  printf "    shellport mcp            Start MCP server (for Claude Desktop)\n\n"
+}
+
+case "${1:-}" in
+  add)           source "$SCRIPT_DIR/bin/add.sh" ;;
+  ls|list)       source "$SCRIPT_DIR/bin/ls.sh" ;;
+  show)          source "$SCRIPT_DIR/bin/show.sh" "${2:-}" ;;
+  edit)          source "$SCRIPT_DIR/bin/edit.sh" "${2:-}" ;;
+  rm|del|delete) source "$SCRIPT_DIR/bin/rm.sh" "${2:-}" ;;
+  mcp)           exec "$SCRIPT_DIR/bin/shellport-mcp-server" ;;
+  --version|-v)  printf "shellport %s\n" "$VERSION" ;;
+  --help|-h)     show_help ;;
+  "")            exec "$SCRIPT_DIR/bin/shellport-select" ;;
+  *)             log_error "Unknown command: ${1}"; show_help; exit 1 ;;
+esac
