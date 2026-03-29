@@ -19,7 +19,7 @@ func HandleRequest(req Request) *Response {
 			Result: InitializeResult{
 				ProtocolVersion: "2024-11-05",
 				ServerInfo:      ServerInfo{Name: "shellport", Version: "1.0.0"},
-				Capabilities:    Caps{Tools: map[string]any{}},
+				Capabilities:    Caps{Tools: map[string]any{}, Prompts: map[string]any{}},
 			},
 		}
 
@@ -32,6 +32,32 @@ func HandleRequest(req Request) *Response {
 			ID:      req.ID,
 			Result:  ToolsListResult{Tools: ToolDefs()},
 		}
+
+	case "prompts/list":
+		return &Response{
+			JSONRPC: "2.0",
+			ID:      req.ID,
+			Result:  PromptsListResult{Prompts: PromptDefs()},
+		}
+
+	case "prompts/get":
+		var params GetPromptParams
+		if err := json.Unmarshal(req.Params, &params); err != nil {
+			return &Response{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Error:   &RPCError{Code: -32602, Message: "Invalid params"},
+			}
+		}
+		result, err := HandleGetPrompt(params.Name, params.Arguments)
+		if err != nil {
+			return &Response{
+				JSONRPC: "2.0",
+				ID:      req.ID,
+				Error:   &RPCError{Code: -32602, Message: err.Error()},
+			}
+		}
+		return &Response{JSONRPC: "2.0", ID: req.ID, Result: result}
 
 	case "tools/call":
 		var params ToolCallParams

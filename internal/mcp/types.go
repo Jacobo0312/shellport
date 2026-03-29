@@ -37,7 +37,8 @@ type ServerInfo struct {
 }
 
 type Caps struct {
-	Tools map[string]any `json:"tools"`
+	Tools   map[string]any `json:"tools"`
+	Prompts map[string]any `json:"prompts"`
 }
 
 type ToolsListResult struct {
@@ -63,4 +64,37 @@ type ToolResult struct {
 type ContentBlock struct {
 	Type string `json:"type"`
 	Text string `json:"text"`
+}
+
+// MCP Prompts types
+
+type PromptArgument struct {
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+	Required    bool   `json:"required,omitempty"`
+}
+
+type PromptDef struct {
+	Name        string           `json:"name"`
+	Description string           `json:"description,omitempty"`
+	Arguments   []PromptArgument `json:"arguments,omitempty"`
+}
+
+type PromptsListResult struct {
+	Prompts []PromptDef `json:"prompts"`
+}
+
+type GetPromptParams struct {
+	Name      string            `json:"name"`
+	Arguments map[string]string `json:"arguments,omitempty"`
+}
+
+type PromptMessage struct {
+	Role    string       `json:"role"`
+	Content ContentBlock `json:"content"`
+}
+
+type GetPromptResult struct {
+	Description string          `json:"description,omitempty"`
+	Messages    []PromptMessage `json:"messages"`
 }

@@ -570,3 +570,149 @@ func TestServe_WriteErrorOnParseError(t *testing.T) {
 		t.Error("expected error")
 	}
 }
+
+// --- PromptDefs ---
+
+func TestPromptDefs(t *testing.T) {
+	defs := PromptDefs()
+	if len(defs) != 3 {
+		t.Fatalf("expected 3 prompts, got %d", len(defs))
+	}
+	names := map[string]bool{}
+	for _, d := range defs {
+		names[d.Name] = true
+	}
+	for _, want := range []string{"session-overview", "remote-help", "host-lookup"} {
+		if !names[want] {
+			t.Errorf("missing prompt: %s", want)
+		}
+	}
+}
+
+// --- HandleGetPrompt ---
+
+func TestGetPrompt_SessionOverview(t *testing.T) {
+	r, err := HandleGetPrompt("session-overview", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if len(r.Messages) == 0 {
+		t.Error("expected messages")
+	}
+	if !strings.Contains(r.Messages[0].Content.Text, "terminal_get_session") {
+		t.Error("missing tool reference in session-overview prompt")
+	}
+}
+
+func TestGetPrompt_RemoteHelp(t *testing.T) {
+	args := map[string]string{"task": "how do I check disk usage?"}
+	r, err := HandleGetPrompt("remote-help", args)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(r.Messages[0].Content.Text, "how do I check disk usage?") {
+		t.Error("task not injected into prompt")
+	}
+	if !strings.Contains(r.Messages[0].Content.Text, "terminal_get_session") {
+		t.Error("missing tool reference")
+	}
+}
+
+func TestGetPrompt_RemoteHelp_MissingTask(t *testing.T) {
+	_, err := HandleGetPrompt("remote-help", nil)
+	if err == nil {
+		t.Error("expected error for missing required arg")
+	}
+}
+
+func TestGetPrompt_HostLookup_WithName(t *testing.T) {
+	args := map[string]string{"host_name": "seek-infra"}
+	r, err := HandleGetPrompt("host-lookup", args)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(r.Messages[0].Content.Text, "seek-infra") {
+		t.Error("host_name not injected into prompt")
+	}
+}
+
+func TestGetPrompt_HostLookup_NoName(t *testing.T) {
+	r, err := HandleGetPrompt("host-lookup", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(r.Messages[0].Content.Text, "hosts_list") {
+		t.Error("missing hosts_list reference")
+	}
+}
+
+func TestGetPrompt_Unknown(t *testing.T) {
+	_, err := HandleGetPrompt("nonexistent", nil)
+	if err == nil {
+		t.Error("expected error for unknown prompt")
+	}
+}
+
+// --- HandleRequest: prompts ---
+
+func TestHandleRequest_PromptsList(t *testing.T) {
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "prompts/list"})
+	if resp == nil || resp.Error != nil {
+		t.Fatal("bad response")
+	}
+	result, ok := resp.Result.(PromptsListResult)
+	if !ok {
+		t.Fatalf("unexpected result type: %T", resp.Result)
+	}
+	if len(result.Prompts) != 3 {
+		t.Errorf("expected 3 prompts, got %d", len(result.Prompts))
+	}
+}
+
+func TestHandleRequest_PromptsGet_OK(t *testing.T) {
+	params, _ := json.Marshal(GetPromptParams{Name: "session-overview"})
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "prompts/get", Params: params})
+	if resp == nil || resp.Error != nil {
+		t.Fatalf("unexpected error: %v", resp.Error)
+	}
+}
+
+func TestHandleRequest_PromptsGet_WithArgs(t *testing.T) {
+	params, _ := json.Marshal(GetPromptParams{
+		Name:      "remote-help",
+		Arguments: map[string]string{"task": "check logs"},
+	})
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "prompts/get", Params: params})
+	if resp == nil || resp.Error != nil {
+		t.Fatalf("unexpected error: %v", resp.Error)
+	}
+}
+
+func TestHandleRequest_PromptsGet_UnknownPrompt(t *testing.T) {
+	params, _ := json.Marshal(GetPromptParams{Name: "nope"})
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "prompts/get", Params: params})
+	if resp == nil || resp.Error == nil {
+		t.Error("expected RPC error for unknown prompt")
+	}
+}
+
+func TestHandleRequest_PromptsGet_BadParams(t *testing.T) {
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "prompts/get", Params: json.RawMessage(`{bad}`)})
+	if resp.Error == nil || resp.Error.Code != -32602 {
+		t.Error("expected invalid params error")
+	}
+}
+
+func TestHandleRequest_Initialize_HasPromptsCap(t *testing.T) {
+	resp := HandleRequest(Request{JSONRPC: "2.0", ID: json.RawMessage(`1`), Method: "initialize"})
+	if resp == nil || resp.Error != nil {
+		t.Fatal("bad response")
+	}
+	result, ok := resp.Result.(InitializeResult)
+	if !ok {
+		t.Fatalf("unexpected result type: %T", resp.Result)
+	}
+	if result.Capabilities.Prompts == nil {
+		t.Error("expected prompts capability in initialize response")
+	}
+}
