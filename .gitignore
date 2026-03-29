@@ -23,6 +23,7 @@ vendor/
 # IDE / Editor
 .vscode/
 .idea/
+.claude/
 *.swp
 *.swo
 *~
