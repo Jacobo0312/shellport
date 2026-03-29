@@ -1,7 +1,5 @@
 # Compiled binaries
-bin/ssh-watch
-bin/sshm-mcp-server
-bin/sshm-select
+bin/
 
 # Go build artifacts
 *.exe

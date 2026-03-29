@@ -1,8 +1,8 @@
 VERSION  := 1.0.0
-BIN_DIR  := bin
-SELECT   := $(BIN_DIR)/shellport-select
-WATCH    := $(BIN_DIR)/ssh-watch
-MCP      := $(BIN_DIR)/shellport-mcp-server
+BUILD_DIR := .build/bin
+SELECT   := $(BUILD_DIR)/shellport-select
+WATCH    := $(BUILD_DIR)/ssh-watch
+MCP      := $(BUILD_DIR)/shellport-mcp-server
 LDFLAGS  := -ldflags="-s -w"
 
 .PHONY: all build install clean
@@ -10,7 +10,7 @@ LDFLAGS  := -ldflags="-s -w"
 all: build
 
 build:
-	@mkdir -p $(BIN_DIR)
+	@mkdir -p $(BUILD_DIR)
 	go build $(LDFLAGS) -o $(SELECT) ./cmd/select
 	go build $(LDFLAGS) -o $(WATCH)  ./cmd/ssh-watch
 	go build $(LDFLAGS) -o $(MCP)    ./cmd/mcp-server
@@ -42,4 +42,4 @@ install: build
 	@echo "    export PATH=\"$$HOME/.local/bin:$$PATH\""
 
 clean:
-	rm -rf $(BIN_DIR)
+	rm -rf .build

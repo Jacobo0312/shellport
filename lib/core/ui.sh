@@ -16,12 +16,12 @@ prompt_field() {
   local value
 
   if [[ -n "$default" ]]; then
-    printf "  %s%-20s%s [%s]: " "$BOLD" "$label" "$NC" "$default"
+    printf "  %s%-20s%s [%s]: " "$BOLD" "$label" "$NC" "$default" >&2
   else
-    printf "  %s%-20s%s " "$BOLD" "$label" "$NC"
+    printf "  %s%-20s%s " "$BOLD" "$label" "$NC" >&2
   fi
 
-  read -r value
+  read -r value < /dev/tty
   if [[ -z "$value" ]]; then
     value="$default"
   fi
